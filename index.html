@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corsica Road Trip — Aug 1–7, 2026</title>
+  <meta name="description" content="A 7-day counterclockwise road trip around Corsica. Cap Corse, Saleccia, Piana, Bavella, Palombaggia, Bonifacio." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Site styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Corsica '26</div>
+    <div class="nav-links">
+      <a href="#route">Route</a>
+      <a href="#beaches">Beaches</a>
+      <a href="#transport">Getting There</a>
+      <a href="#budget">Budget</a>
+      <a href="#checklist">Book Now</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg" id="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Aug 1–7, 2026 &nbsp;·&nbsp; Alberto &amp; Friend</div>
+      <h1 class="hero-title">Corsica.<br><span>The Wild One.</span></h1>
+      <p class="hero-sub">Seven days, 800 km, one counterclockwise loop. Granite cliffs, turquoise water, zero crowds if you know where to go.</p>
+      <div class="hero-pills">
+        <span class="hero-pill">7 days</span>
+        <span class="hero-pill">800 km</span>
+        <span class="hero-pill">6+ beaches</span>
+        <span class="hero-pill">1218m highest pass</span>
+        <span class="hero-pill">50 min to Sardinia</span>
+        <span class="hero-pill">From ~€1,070/person</span>
+      </div>
+      <button class="scroll-cta" onclick="document.getElementById('stats').scrollIntoView({behavior:'smooth'})">
+        <div class="scroll-arrow">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M7 2v10M2 7l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        Explore the route
+      </button>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section id="stats">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <div class="stat-value">7</div>
+        <div class="stat-label">Days</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">~800</div>
+        <div class="stat-label">km driven</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">6+</div>
+        <div class="stat-label">Beaches</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">1218m</div>
+        <div class="stat-label">Highest pass</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">50 min</div>
+        <div class="stat-label">To Sardinia</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">€1K+</div>
+        <div class="stat-label">Budget/person</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROUTE EXPLORER -->
+  <section id="route">
+    <div class="route-header reveal">
+      <h2 class="section-title">The Route</h2>
+      <p class="section-sub">Counterclockwise from Bastia. Scroll through each day — the map follows along.</p>
+    </div>
+    <div class="route-inner">
+      <div class="map-col">
+        <div id="map"></div>
+        <div class="map-label" id="map-label">
+          <div class="map-label-day" id="map-label-day">Day 1</div>
+          <div class="map-label-name" id="map-label-name">Bastia</div>
+        </div>
+      </div>
+      <div class="days-col">
+        <div id="days-container"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEACHES -->
+  <section id="beaches">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2 class="section-title">The Beaches</h2>
+        <p class="section-sub">Six of the best in Corsica — each one different, all of them worth it.</p>
+      </div>
+      <div class="beaches-grid" id="beaches-grid"></div>
+    </div>
+  </section>
+
+  <!-- GETTING THERE -->
+  <section id="transport">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2 class="section-title">Getting There</h2>
+        <p class="section-sub">Two starting points, one island, one perfect rendezvous.</p>
+      </div>
+      <div class="transport-grid">
+
+        <div class="transport-card reveal">
+          <div class="transport-icon">✈️</div>
+          <div class="transport-title">Alberto — Dublin</div>
+          <div class="transport-step">
+            <span class="transport-step-label">Dublin (DUB) → Bastia (BIA)</span>
+            <span class="transport-step-detail">Ryanair / Air France / Aer Lingus, often via CDG or FCO</span>
+          </div>
+          <div class="transport-step">
+            <span class="transport-step-label">~4–6h total journey</span>
+            <span class="transport-step-detail">€180–350 one-way in August — book immediately</span>
+          </div>
+          <div class="transport-step">
+            <span class="transport-step-label">Book now</span>
+            <span class="transport-step-detail">Skyscanner / Google Flights — prices rising daily</span>
+          </div>
+        </div>
+
+        <div class="transport-card reveal">
+          <div class="transport-icon">⛴️</div>
+          <div class="transport-title">Friend — Milano</div>
+          <div class="transport-step">
+            <span class="transport-step-label">Option A (recommended): Livorno ferry</span>
+            <span class="transport-step-detail">Drive ~2.5h to Livorno, night ferry to Bastia (~5h crossing)</span>
+          </div>
+          <div class="transport-step">
+            <span class="transport-step-label">Moby Lines / Corsica Ferries</span>
+            <span class="transport-step-detail">€60–100 pp + €100–180 car · departs ~22:00, arrives ~04:30</span>
+          </div>
+          <div class="transport-step">
+            <span class="transport-step-label">Option B: Genova ferry</span>
+            <span class="transport-step-detail">Slightly shorter drive (~1.5h), slightly pricier</span>
+          </div>
+        </div>
+
+        <div class="transport-card reveal">
+          <div class="transport-icon">🏝️</div>
+          <div class="transport-title">End: Bonifacio → Sardinia</div>
+          <div class="transport-step">
+            <span class="transport-step-label">Bonifacio → Santa Teresa di Gallura</span>
+            <span class="transport-step-detail">Moby Lines / Ichnusa Lines / Corsica Ferries</span>
+          </div>
+          <div class="transport-step">
+            <span class="transport-step-label">50 minute crossing</span>
+            <span class="transport-step-detail">First departure ~07:00 · €17–45 foot passenger</span>
+          </div>
+          <div class="transport-step">
+            <span class="transport-step-label">Book in June</span>
+            <span class="transport-step-detail">ferryscanner.com or ferryhopper.com</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- VEHICLE -->
+  <section id="vehicle">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2 class="section-title">The Car</h2>
+        <p class="section-sub">Golf with tassellati vs. a rented 4x4 — here's the honest breakdown.</p>
+      </div>
+      <div class="vehicle-grid">
+
+        <div class="vehicle-card recommended reveal">
+          <div class="recommended-badge">Primary Option</div>
+          <div class="vehicle-title">Golf + Pneumatici Tassellati</div>
+          <div class="vehicle-subtitle">All-terrain tires · 100% legal in France year-round</div>
+          <div class="vehicle-points">
+            <div class="vehicle-point"><span class="vp-icon">✅</span><span>Tassellati = all-terrain / knobby tires. Legal year-round in France. Not to be confused with chiodati (studded) which are banned in summer.</span></div>
+            <div class="vehicle-point"><span class="vp-icon">✅</span><span>Great for Corsica's gravel mountain roads, D80 Cap Corse, D81 Piana, Col de Bavella — all fine</span></div>
+            <div class="vehicle-point"><span class="vp-icon">✅</span><span>Ground clearance ~150mm — handles 90% of this route comfortably</span></div>
+            <div class="vehicle-point"><span class="vp-icon">✅</span><span>Your friend already has it — zero extra rental cost</span></div>
+            <div class="vehicle-point"><span class="vp-icon">⚠️</span><span>Agriates Desert piste to Saleccia: take the shuttle boat instead (€30, 20 min, actually the better experience)</span></div>
+          </div>
+        </div>
+
+        <div class="vehicle-card reveal">
+          <div class="vehicle-title">Rent a 4x4</div>
+          <div class="vehicle-subtitle">Dacia Duster or Jeep Renegade · Bastia airport</div>
+          <div class="vehicle-points">
+            <div class="vehicle-point"><span class="vp-icon">✅</span><span>Full piste access including Agriates Desert track to Saleccia</span></div>
+            <div class="vehicle-point"><span class="vp-icon">✅</span><span>Higher ground clearance, more confident on rough mountain tracks</span></div>
+            <div class="vehicle-point"><span class="vp-icon">💰</span><span>€600–900 total for the week → €300–450 per person</span></div>
+            <div class="vehicle-point"><span class="vp-icon">⚠️</span><span>Must book immediately — August stock at Bastia airport sells out weeks in advance</span></div>
+            <div class="vehicle-point"><span class="vp-icon">📍</span><span>Sixt, Europcar, Corsica Car Rental at BIA airport</span></div>
+          </div>
+          <div class="vehicle-note">If you rent, your friend comes as a foot passenger on the ferry — saves the car surcharge (€100–180)</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- BUDGET -->
+  <section id="budget">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2 class="section-title">Budget Breakdown</h2>
+        <p class="section-sub">Per person. Book early and the low end is very achievable.</p>
+      </div>
+      <div class="reveal">
+        <table class="budget-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Low</th>
+              <th>High</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="budget-body"></tbody>
+        </table>
+      </div>
+      <div class="budget-totals reveal">
+        <div class="budget-total-card">
+          <div class="btc-label">With Golf (no rental)</div>
+          <div class="btc-value">~€1,070</div>
+          <div class="btc-note">If booked early. Tight but doable.</div>
+        </div>
+        <div class="budget-total-card">
+          <div class="btc-label">With 4x4 rental</div>
+          <div class="btc-value">~€1,400</div>
+          <div class="btc-note">More comfort, full off-road access.</div>
+        </div>
+        <div class="budget-total-card">
+          <div class="btc-label">High end estimate</div>
+          <div class="btc-value">€2,215</div>
+          <div class="btc-note">Hotels + restaurants + late bookings.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING CHECKLIST -->
+  <section id="checklist">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2 class="section-title">Book These Now</h2>
+        <p class="section-sub">August in Corsica books out fast. Red items should be done this week.</p>
+      </div>
+      <div class="checklist reveal" id="checklist-list"></div>
+    </div>
+  </section>
+
+  <!-- TIPS -->
+  <section id="tips">
+    <div class="container">
+      <div class="section-header reveal">
+        <h2 class="section-title">Practical Tips</h2>
+        <p class="section-sub">Eight things to know before you go.</p>
+      </div>
+      <div class="tips-grid" id="tips-grid"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">Corsica '26</div>
+      <div class="footer-tagline">Alberto &amp; Friend · Aug 1–7, 2026 · One island, two people, zero regrets.</div>
+      <div class="footer-links">
+        <a href="https://www.skyscanner.ie" target="_blank" rel="noopener">✈️ Flights — Skyscanner</a>
+        <a href="https://www.mobylines.com" target="_blank" rel="noopener">⛴️ Ferry — Moby Lines</a>
+        <a href="https://www.ferryhopper.com/en/ferries/france/corsica" target="_blank" rel="noopener">🏝️ Ferry — Ferryhopper</a>
+        <a href="https://www.airbnb.com/corsica-france/stays" target="_blank" rel="noopener">🏠 Airbnb Corsica</a>
+        <a href="https://corsicalovers.fr/en/" target="_blank" rel="noopener">🗺️ Corsica Guide</a>
+      </div>
+      <div class="footer-copy">Built for sharing. Open in any browser.</div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+
+</body>
+</html>
