@@ -1,10 +1,14 @@
-/* ── Helpers ── */
+/* ── Image helpers ── */
+const imgUrl = (id, w = 1200) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+
+/* ── Tag config ── */
 const TAG_CONFIG = {
-  swim:    { cls: 'tag-swim',    label: 'Swim' },
-  views:   { cls: 'tag-views',   label: 'Views' },
-  food:    { cls: 'tag-food',    label: 'Food' },
-  drive:   { cls: 'tag-drive',   label: 'Drive' },
-  offroad: { cls: 'tag-offroad', label: 'Off-road' },
+  swim:    { cls: 'tag-swim',    label: 'Nuoto' },
+  views:   { cls: 'tag-views',   label: 'Panorama' },
+  food:    { cls: 'tag-food',    label: 'Cucina' },
+  drive:   { cls: 'tag-drive',   label: 'Guida' },
+  offroad: { cls: 'tag-offroad', label: 'Fuoristrada' },
 };
 
 function tagHtml(tag) {
@@ -12,9 +16,21 @@ function tagHtml(tag) {
   return `<span class="tag ${cfg.cls}">${cfg.label}</span>`;
 }
 
-function imgWithFallback(src, alt, gradient) {
-  return `<img src="${src}" alt="${alt}" loading="lazy"
-    onerror="this.style.display='none';this.parentElement.style.background='${gradient || 'linear-gradient(135deg,#0c1220,#101828)'}'">`;
+/* ── Gallery photo switch (called from inline onclick) ── */
+function switchPhoto(dayNum, src, el) {
+  const img = document.getElementById(`day-main-${dayNum}`);
+  if (img) {
+    img.style.opacity = '0';
+    setTimeout(() => {
+      img.src = src;
+      img.onload = img.onerror = () => { img.style.opacity = '1'; };
+    }, 150);
+  }
+  const gallery = document.getElementById(`gallery-${dayNum}`);
+  if (gallery) {
+    gallery.querySelectorAll('.day-gallery-thumb').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
 }
 
 /* ── Render: Day cards ── */
@@ -22,34 +38,92 @@ function renderDays() {
   const container = document.getElementById('days-container');
   if (!container) return;
 
-  container.innerHTML = DAYS.map(day => `
-    <div class="day-card" data-day="${day.num}" id="day-card-${day.num}">
-      <div class="day-card-img">
-        ${imgWithFallback(day.img, day.name, `linear-gradient(135deg, ${day.color}22, #06090f)`)}
-        <div class="day-badge" style="background:${day.color}">${day.num}</div>
-        <div class="day-date-chip">${day.date}</div>
-      </div>
-      <div class="day-body">
-        <h3 class="day-name">${day.name}</h3>
-        <p class="day-desc">${day.desc}</p>
-        <div class="tags">${day.tags.map(tagHtml).join('')}</div>
-        <ul class="day-bullets">
-          ${day.bullets.map(b => `<li>${b}</li>`).join('')}
-        </ul>
-        <div class="day-highlight">${day.highlight}</div>
-        <div class="day-meta">
-          <div class="day-meta-item">
-            <div class="day-meta-label">Where to eat</div>
-            <div class="day-meta-value">${day.eat}</div>
+  container.innerHTML = DAYS.map(day => {
+    const legHtml = day.leg ? `
+      <div class="leg-connector">
+        <span class="leg-icon">${day.leg.icon}</span>
+        <div class="leg-details">
+          <span class="leg-road">${day.leg.road}</span>
+          <span class="leg-sep">·</span>
+          <span class="leg-dist">${day.leg.dist}</span>
+          <span class="leg-sep">·</span>
+          <span class="leg-time">${day.leg.time}</span>
+        </div>
+      </div>` : '';
+
+    const galleryHtml = day.gallery && day.gallery.length ? `
+      <div class="day-gallery" id="gallery-${day.num}">
+        ${day.gallery.map((id, i) => `
+          <div class="day-gallery-thumb${i === 0 ? ' active' : ''}"
+               onclick="switchPhoto(${day.num},'${imgUrl(id)}',this)">
+            <img src="${imgUrl(id, 300)}" alt="Foto ${i + 1}" loading="lazy">
           </div>
-          <div class="day-meta-item">
-            <div class="day-meta-label">Sleep</div>
-            <div class="day-meta-value">${day.sleep}</div>
+        `).join('')}
+      </div>` : '';
+
+    const legStops = day.leg && day.leg.legRoads
+      ? ROAD_STOPS.filter(s => day.leg.legRoads.includes(s.road))
+      : [];
+
+    const stopTypeLabels = {
+      beach:     '🏖️ Spiaggia',
+      village:   '🏘️ Borgo',
+      viewpoint: '👁️ Belvedere',
+      landmark:  '🏛️ Monumento',
+    };
+
+    const stopsHtml = legStops.length ? `
+      <div class="inline-stops">
+        ${legStops.map(stop => `
+          <div class="inline-stop-card">
+            <div class="isc-img">
+              <img src="${imgUrl(stop.images[0], 300)}" alt="${stop.name}" loading="lazy">
+            </div>
+            <div class="isc-body">
+              <div class="isc-header">
+                <span class="isc-type isc-type-${stop.type}">${stopTypeLabels[stop.type] || stop.type}</span>
+                <span class="isc-time">⏱ ${stop.stayTime}</span>
+              </div>
+              <div class="isc-name">${stop.name}</div>
+              <p class="isc-desc">${stop.desc}</p>
+            </div>
+          </div>
+        `).join('')}
+      </div>` : '';
+
+    return `
+      ${legHtml}
+      ${stopsHtml}
+      <div class="day-card" data-day="${day.num}" id="day-card-${day.num}">
+        <div class="day-card-img">
+          <img id="day-main-${day.num}" src="${imgUrl(day.heroId)}" alt="${day.name}" loading="lazy"
+            style="transition: opacity 0.2s ease"
+            onerror="this.parentElement.style.background='linear-gradient(135deg,${day.color}22,#06090f)'">
+          <div class="day-badge" style="background:${day.color}">${day.num}</div>
+          <div class="day-date-chip">${day.date}</div>
+        </div>
+        ${galleryHtml}
+        <div class="day-body">
+          <h3 class="day-name">${day.name}</h3>
+          <p class="day-desc">${day.desc}</p>
+          <div class="tags">${day.tags.map(tagHtml).join('')}</div>
+          <ul class="day-bullets">
+            ${day.bullets.map(b => `<li>${b}</li>`).join('')}
+          </ul>
+          <div class="day-highlight">${day.highlight}</div>
+          <div class="day-meta">
+            <div class="day-meta-item">
+              <div class="day-meta-label">Dove mangiare</div>
+              <div class="day-meta-value">${day.eat}</div>
+            </div>
+            <div class="day-meta-item">
+              <div class="day-meta-label">Dove dormire</div>
+              <div class="day-meta-value">${day.sleep}</div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  `).join('');
+      </div>`;
+  }).join('');
 }
 
 /* ── Render: Beaches ── */
@@ -60,7 +134,7 @@ function renderBeaches() {
   grid.innerHTML = BEACHES.map(b => `
     <div class="beach-card">
       <div class="beach-img">
-        ${imgWithFallback(b.img, b.name)}
+        <img src="${imgUrl(b.heroId, 800)}" alt="${b.name}" loading="lazy">
       </div>
       <div class="beach-body">
         <div class="beach-emoji">${b.emoji}</div>
@@ -123,7 +197,7 @@ function renderTips() {
   `).join('');
 }
 
-/* ── Map ── */
+/* ── Map state ── */
 let map, markers = [], activeDay = 1;
 
 function createMarkerIcon(day, isActive) {
@@ -143,54 +217,152 @@ function activateDay(dayNum) {
   const day = DAYS.find(d => d.num === dayNum);
   if (!day) return;
 
-  // Update map position
   map.flyTo([day.lat, day.lng], 11, { duration: 1.2, easeLinearity: 0.4 });
 
-  // Update markers
   markers.forEach((m, i) => {
-    const d = DAYS[i];
-    m.setIcon(createMarkerIcon(d, d.num === dayNum));
+    m.setIcon(createMarkerIcon(DAYS[i], DAYS[i].num === dayNum));
   });
 
-  // Update label overlay
   const labelDay = document.getElementById('map-label-day');
   const labelName = document.getElementById('map-label-name');
-  if (labelDay) labelDay.textContent = `Day ${day.num} · ${day.date}`;
+  if (labelDay) labelDay.textContent = `Giorno ${day.num} · ${day.date}`;
   if (labelName) labelName.textContent = day.name;
 
-  // Update active card styling
   document.querySelectorAll('.day-card').forEach(card => {
     card.classList.toggle('active', parseInt(card.dataset.day) === dayNum);
   });
 }
 
+/* ── OSRM road routing ── */
+async function fetchRoadRoute(waypoints) {
+  const coords = waypoints.map(([lat, lng]) => `${lng},${lat}`).join(';');
+  const url = `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('OSRM request failed');
+  const data = await res.json();
+  if (data.code === 'Ok' && data.routes && data.routes[0]) {
+    return data.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+  }
+  throw new Error('No route returned');
+}
+
+/* ── Leg distance labels on map ── */
+let legLabelMarkers = [];
+
+function closestIndex(coords, lat, lng) {
+  let minDist = Infinity, idx = 0;
+  for (let i = 0; i < coords.length; i++) {
+    const [clat, clng] = coords[i];
+    const d = (clat - lat) * (clat - lat) + (clng - lng) * (clng - lng);
+    if (d < minDist) { minDist = d; idx = i; }
+  }
+  return idx;
+}
+
+function placeLegLabels(coords) {
+  legLabelMarkers.forEach(m => map.removeLayer(m));
+  legLabelMarkers = [];
+
+  for (let i = 1; i < DAYS.length; i++) {
+    const prev = DAYS[i - 1];
+    const curr = DAYS[i];
+    if (!curr.leg) continue;
+
+    const prevIdx = closestIndex(coords, prev.lat, prev.lng);
+    const currIdx = closestIndex(coords, curr.lat, curr.lng);
+    const midIdx = Math.round((Math.min(prevIdx, currIdx) + Math.max(prevIdx, currIdx)) / 2);
+    const [midLat, midLng] = coords[midIdx] || coords[Math.floor(coords.length / 2)];
+
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="lf-leg-label">${curr.leg.icon} ${curr.leg.dist}</div>`,
+      iconSize: [1, 1],
+      iconAnchor: [0, 0],
+    });
+
+    const m = L.marker([midLat, midLng], { icon, interactive: false, zIndexOffset: -100 }).addTo(map);
+    legLabelMarkers.push(m);
+  }
+}
+
+/* ── Road stop markers ── */
+function initRoadStops() {
+  const typeColors = {
+    beach:     '#2ec4b6',
+    village:   '#c9a84c',
+    viewpoint: '#e8593a',
+    landmark:  '#a855f7',
+  };
+  const typeLabels = {
+    beach:     '🏖️ Spiaggia',
+    village:   '🏘️ Borgo',
+    viewpoint: '👁️ Belvedere',
+    landmark:  '🏛️ Monumento',
+  };
+
+  ROAD_STOPS.forEach(stop => {
+    const color = typeColors[stop.type] || '#ffffff';
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="lf-stop lf-stop-${stop.type}" style="background:${color}"></div>`,
+      iconSize: [14, 14],
+      iconAnchor: [7, 7],
+      popupAnchor: [0, -10],
+    });
+
+    const imgHtml = stop.images.slice(0, 3).map(id =>
+      `<img src="${imgUrl(id, 300)}" alt="${stop.name}" loading="lazy">`
+    ).join('');
+
+    const marker = L.marker([stop.lat, stop.lng], { icon }).addTo(map);
+    marker.bindPopup(`
+      <div class="stop-popup-type stop-type-${stop.type}">${typeLabels[stop.type] || stop.type}</div>
+      <div class="stop-popup-name">${stop.name}</div>
+      <div class="stop-popup-desc">${stop.desc}</div>
+      <div class="stop-popup-time">⏱ ${stop.stayTime}</div>
+      <div class="stop-popup-imgs">${imgHtml}</div>
+    `, { closeButton: false, maxWidth: 290 });
+  });
+}
+
+/* ── Map init ── */
 function initMap() {
   map = L.map('map', {
     zoomControl: false,
     attributionControl: false,
   }).setView([42.3, 9.1], 8);
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_matter/{z}/{x}/{y}{r}.png', {
-    attribution: '© OpenStreetMap contributors © CARTO',
-    subdomains: 'abcd',
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: '© Esri, Maxar, Earthstar Geographics',
     maxZoom: 18,
   }).addTo(map);
 
-  // Attribution (small, bottom right)
-  L.control.attribution({ position: 'bottomright', prefix: false })
-    .addTo(map)
-    .setPrefix('<span style="color:rgba(226,232,240,0.3);font-size:10px">© OpenStreetMap / CARTO</span>');
-
-  // Route polyline
-  L.polyline(ROUTE, {
-    color: '#c9a84c',
-    weight: 2.5,
-    opacity: 0.55,
-    dashArray: '6 8',
+  /* Route: white border + colored line — replaced by real road geometry via OSRM */
+  const routeBorder = L.polyline(ROUTE, {
+    color: 'rgba(255,255,255,0.7)',
+    weight: 8,
     lineJoin: 'round',
+    lineCap: 'round',
   }).addTo(map);
 
-  // Markers
+  const routeLine = L.polyline(ROUTE, {
+    color: '#e8593a',
+    weight: 4,
+    opacity: 1,
+    lineJoin: 'round',
+    lineCap: 'round',
+  }).addTo(map);
+
+  /* Place labels at straight-line midpoints immediately, re-snap to road once OSRM loads */
+  placeLegLabels(ROUTE);
+
+  fetchRoadRoute(ROUTE).then(coords => {
+    routeBorder.setLatLngs(coords);
+    routeLine.setLatLngs(coords);
+    placeLegLabels(coords);
+  }).catch(() => { /* keep straight-line fallback silently */ });
+
+  /* Day markers */
   DAYS.forEach((day, i) => {
     const marker = L.marker([day.lat, day.lng], {
       icon: createMarkerIcon(day, i === 0),
@@ -198,12 +370,11 @@ function initMap() {
 
     marker.bindPopup(`
       <div class="popup-name">${day.name}</div>
-      <div class="popup-date">Day ${day.num} · ${day.date}</div>
+      <div class="popup-date">Giorno ${day.num} · ${day.date}</div>
     `, { closeButton: false, maxWidth: 180 });
 
     marker.on('click', () => {
       activateDay(day.num);
-      // scroll to the card
       const card = document.getElementById(`day-card-${day.num}`);
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
@@ -211,11 +382,10 @@ function initMap() {
     markers.push(marker);
   });
 
-  // Force size recalculation
   setTimeout(() => map.invalidateSize(), 150);
 }
 
-/* ── Scroll-spy: day cards → map ── */
+/* ── Scroll-spy ── */
 function initScrollSpy() {
   const cards = document.querySelectorAll('.day-card');
 
@@ -224,7 +394,6 @@ function initScrollSpy() {
       if (entry.isIntersecting) {
         const dayNum = parseInt(entry.target.dataset.day);
         activateDay(dayNum);
-        // open the popup on the marker
         const idx = dayNum - 1;
         if (markers[idx]) markers[idx].openPopup();
       }
@@ -241,7 +410,6 @@ function initScrollSpy() {
 function initGSAP() {
   gsap.registerPlugin(ScrollTrigger);
 
-  // Hero parallax — move hero-bg slower than scroll
   const heroBg = document.getElementById('hero-bg');
   if (heroBg) {
     gsap.to(heroBg, {
@@ -256,7 +424,6 @@ function initGSAP() {
     });
   }
 
-  // Section reveals
   ScrollTrigger.batch('.reveal', {
     onEnter: els => gsap.to(els, {
       opacity: 1,
@@ -281,6 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.addEventListener('load', () => {
   initMap();
+  initRoadStops();
   initScrollSpy();
   initGSAP();
 });
